@@ -1,9 +1,9 @@
 {
-  "versionCode": 3,
-  "versionName": "0.2.1",
-  "apkUrl": "https://api.github.com/repos/KangNa-K/FeedTune-Android-updates/releases/assets/799508351",
-  "sha256": "c65b66badd974892f020dad6da6846380f1632a3f1b7f1e2d623326967e512b6",
+  "versionCode": 4,
+  "versionName": "0.2.2",
+  "apkUrl": "https://api.github.com/repos/KangNa-K/FeedTune-Android-updates/releases/assets/799723640",
+  "sha256": "c68291a25409073d7a13315edddaf3fc4c10c70b4a75effa1857a8787b6b7440",
   "size": 18931263,
   "minSdk": 26,
-  "notes": "# FeedTune Android 0.2.1\n\n统一应用内弹窗的视觉样式，并修正宽屏频道详情页卡片与两侧栏的间距和边界对齐。\n\n- 统一确认、编辑、导入和更新弹窗的主题表面、圆角、图标及文字样式。\n- 长内容和软键盘场景下弹窗可滚动收缩，主要操作保留足够触控尺寸。\n- 对齐频道信息卡、单集列表与侧边播放器；窄屏继续采用上下布局。\n- 同步统一播放列表、导入和更新相关弹窗的样式。\n\n支持 Android 8.0 及以上，安装包包含 arm64-v8a、armeabi-v7a 和 x86_64 架构。\n"
+  "notes": "# FeedTune Android 0.2.2\n\n统一按钮菜单的圆角外观，并优化侧栏、待播清单和宽屏播放器布局。\n\n- 模式切换、添加与导入、频道操作、筛选排序、单集、播放器、队列和设置等 14 处菜单统一为 16dp 圆角矩形，底色与阴影适配浅色和深色主题。\n- 侧栏的首页、资料库与设置集中排列；添加入口与订阅频道共用滚动区域。\n- 优化待播清单的横向卡片轮播与翻组操作，适配减少动态效果和紧凑屏幕。\n- 调整宽屏侧边播放器的比例、卡片间距和安全区对齐，窄窗口下自动切换到迷你播放器。\n\n支持 Android 8.0 及以上，安装包包含 arm64-v8a、armeabi-v7a 和 x86_64 架构。\n"
 }
