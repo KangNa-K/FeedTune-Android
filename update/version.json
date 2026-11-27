@@ -1,9 +1,9 @@
 {
-  "versionCode": 4,
-  "versionName": "0.2.2",
-  "apkUrl": "https://api.github.com/repos/KangNa-K/FeedTune-Android-updates/releases/assets/799723640",
-  "sha256": "c68291a25409073d7a13315edddaf3fc4c10c70b4a75effa1857a8787b6b7440",
+  "versionCode": 5,
+  "versionName": "0.2.3",
+  "apkUrl": "https://api.github.com/repos/KangNa-K/FeedTune-Android-updates/releases/assets/799897290",
+  "sha256": "8a9633f14760d3c2d172720b6d6334841bc522d2546be8b67d0efe715c963295",
   "size": 18931263,
   "minSdk": 26,
-  "notes": "# FeedTune Android 0.2.2\n\n统一按钮菜单的圆角外观，并优化侧栏、待播清单和宽屏播放器布局。\n\n- 模式切换、添加与导入、频道操作、筛选排序、单集、播放器、队列和设置等 14 处菜单统一为 16dp 圆角矩形，底色与阴影适配浅色和深色主题。\n- 侧栏的首页、资料库与设置集中排列；添加入口与订阅频道共用滚动区域。\n- 优化待播清单的横向卡片轮播与翻组操作，适配减少动态效果和紧凑屏幕。\n- 调整宽屏侧边播放器的比例、卡片间距和安全区对齐，窄窗口下自动切换到迷你播放器。\n\n支持 Android 8.0 及以上，安装包包含 arm64-v8a、armeabi-v7a 和 x86_64 架构。\n"
+  "notes": "# FeedTune Android 0.2.3\n\n修复主页和频道详情页的卡片对齐，统一主显示区域的留白与圆角。\n\n- 主页主区域四周保留一致的内缩，主卡、快捷卡和待播封面之间统一间距，改善顶部和右侧贴边的问题。\n- 频道详情页的信息卡与单集区上下对齐，封面左右留白一致。\n- 内外卡片采用与层间留白对应的同心圆角，使嵌套边框更协调。\n- 改善侧栏展开或收起、播放器停靠、窄屏及放大字体下的布局一致性。\n\n支持 Android 8.0 及以上，安装包包含 arm64-v8a、armeabi-v7a 和 x86_64 架构。\n"
 }
