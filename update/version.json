@@ -1,0 +1,9 @@
+{
+  "versionCode": 2,
+  "versionName": "0.2.0",
+  "apkUrl": "https://api.github.com/repos/KangNa-K/FeedTune-Android-updates/releases/assets/798841736",
+  "sha256": "83869e1be5f2ac7813822499943d7105635a805434669bf24e7279283fb2992c",
+  "size": 18931263,
+  "minSdk": 26,
+  "notes": "FeedTune Android 0.2.0\n\nFeedTune Android 首个公开版本，支持 RSS/Atom、B 站公开频道和小宇宙公开链接订阅，以及播客、音乐、有声书三种资料库模式。\n\n- 修复 B 站频道只显示首批 30 集的问题，频道统一显示节目总集数。\n- 向下滚动 B 站频道详情页时，自动加载后续历史节目。\n- 小宇宙节目链接和单集分享链接均显示所属节目的总集数。\n- 自动补齐旧订阅缺失的总集数，保留收藏和播放进度。\n- 频道只显示总集数，不再显示“已载入多少集”。\n- 支持浅色、深色和跟随系统主题，应用与播放器可分别设置。\n- 接入 GitHub 公开更新渠道，可在“设置 → 关于”检查后续版本。\n- 启用代码压缩和资源裁剪，缩小安装包体积。\n\n支持 Android 8.0 及以上，安装包包含 arm64-v8a、armeabi-v7a 和 x86_64 架构。"
+}
