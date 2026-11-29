@@ -1,9 +1,9 @@
 {
-  "versionCode": 14,
-  "versionName": "0.3.8",
-  "apkUrl": "https://api.github.com/repos/KangNa-K/FeedTune-Android-updates/releases/assets/807276924",
-  "sha256": "3a69ff307ef3afae164ff07550086576719607c04ec842d581526f7b007abf0c",
+  "versionCode": 15,
+  "versionName": "0.3.9",
+  "apkUrl": "https://api.github.com/repos/KangNa-K/FeedTune-Android-updates/releases/assets/807355467",
+  "sha256": "fd6fd3b54895324e9c2cf2e028ce07a6cc81f4b8ae0305246c006f8a9a115ae3",
   "size": 19533665,
   "minSdk": 26,
-  "notes": "# FeedTune Android 0.3.8\n\n这次更新改进频道查找与单集列表，并合入近期的平台内容、历史加载和播放器修复。\n\n- 宽屏频道详情默认显示搜索框，与播放、筛选和排序按钮保持在同一行；进入页面不会自动弹出键盘。\n- 移除频道单集封面前的数字序号及留白，让列表更紧凑。\n- 改进 B 站与小宇宙链接频道的进入刷新和历史分页，支持在筛选、排序时继续加载；修复部分备份恢复后缺少历史加载入口的问题。\n- 小宇宙付费节目加入普通单集列表，支持搜索、收藏、进度和队列，播放时按当前账号权限获取音频。B 站充电专属节目显示对应标识。\n- 优化平台请求间隔、公开页面缓存和请求受限时的暂停处理，减少重复请求。\n- 播放页的简介、章节按钮支持再次点击收起；统一使用现有 Material 播放界面，保留旧版共用的阅读和播放偏好。\n\n支持 Android 8.0 及以上，安装包包含 arm64-v8a、armeabi-v7a 和 x86_64 架构。\n"
+  "notes": "# FeedTune Android 0.3.9\n\n这次更新优化窄屏首页的间距与待播卡片。\n\n- 首页卡片之间均匀分配可用空间，收紧订阅封面与底部播放器之间的大片留白。\n- 移除待播卡片顶部的“待播清单”及计数文字行，直接显示节目内容；继续支持左右滑动、播放和浏览位置恢复。\n- 保持首页一屏展示，并适配较短屏幕和大字号。\n\n支持 Android 8.0 及以上，安装包包含 arm64-v8a、armeabi-v7a 和 x86_64 架构。\n"
 }
