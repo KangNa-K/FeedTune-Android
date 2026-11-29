@@ -1,9 +1,9 @@
 {
-  "versionCode": 19,
-  "versionName": "0.3.13",
-  "apkUrl": "https://api.github.com/repos/KangNa-K/FeedTune-Android-updates/releases/assets/808043198",
-  "sha256": "b51ca3b5e1094adeedfb503b6dd469d85675b8ddfb1cec2d7b70110c2742ff9a",
+  "versionCode": 20,
+  "versionName": "0.3.14",
+  "apkUrl": "https://api.github.com/repos/KangNa-K/FeedTune-Android-updates/releases/assets/808250645",
+  "sha256": "e593b67bec35b7f297a1409fa23db734992d15eb005dc397279d438012c8e41b",
   "size": 19533665,
   "minSdk": 26,
-  "notes": "# FeedTune Android 0.3.13\n\n修复小宇宙频道继续加载历史节目失败的问题。\n\n- 分享链接的首屏继续从小宇宙公开页面读取。\n- 触底历史改用小宇宙账号的官方完整节目目录分页，每批最多加载 30 集。\n- 未登录或账号暂时无法访问时显示明确提示；加载失败保留分页位置，支持重试。\n\n支持 Android 8.0 及以上，安装包包含 arm64-v8a、armeabi-v7a 和 x86_64 架构。\n"
+  "notes": "# FeedTune Android 0.3.14\n\n优化首页、播放器和频道详情的布局、样式与过渡动效。\n\n- 首页突出继续收听，调整卡片圆角、辅助底色和装饰透明度，让主要内容更清晰。\n- 播放器强化主播放按钮，优化标题与作者的间距，以及封面播放、暂停时的变化。\n- 频道详情弱化普通列表项背景，突出当前播放节目；优化平板分栏和大字号下的布局。\n- 优化迷你播放器展开、拖动返回、按压反馈，以及队列和设置面板的过渡，适配减少动态效果设置。\n- 音乐歌词采用更紧凑的跟随节奏；播客和有声书逐字稿使用更平稳的整块跟随。\n\n保留现有小宇宙历史分页修复。支持 Android 8.0 及以上，包含 arm64-v8a、armeabi-v7a 和 x86_64 架构。\n"
 }
