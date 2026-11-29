@@ -1,9 +1,9 @@
 {
-  "versionCode": 18,
-  "versionName": "0.3.12",
-  "apkUrl": "https://api.github.com/repos/KangNa-K/FeedTune-Android-updates/releases/assets/807774296",
-  "sha256": "dc2bdfba12842e56b99b71550fab765b8b075f90e08b1af858cd0a79f325a559",
+  "versionCode": 19,
+  "versionName": "0.3.13",
+  "apkUrl": "https://api.github.com/repos/KangNa-K/FeedTune-Android-updates/releases/assets/808043198",
+  "sha256": "b51ca3b5e1094adeedfb503b6dd469d85675b8ddfb1cec2d7b70110c2742ff9a",
   "size": 19533665,
   "minSdk": 26,
-  "notes": "# FeedTune Android 0.3.12\n\n修复小宇宙频道继续加载历史节目后，同一集在列表中出现两次的问题。\n\n- 正确识别小宇宙与发布者 RSS 中的同一集节目，避免因节目 ID、音频地址或少量时间差异重复添加。\n- 自动合并能够明确确认的已有重复节目，保留收藏、播放进度、有效下载，以及列表和收听记录等关联资料。\n- 对身份冲突或无法唯一确认的节目保留原记录，减少错误合并。\n\n支持 Android 8.0 及以上，安装包包含 arm64-v8a、armeabi-v7a 和 x86_64 架构。\n"
+  "notes": "# FeedTune Android 0.3.13\n\n修复小宇宙频道继续加载历史节目失败的问题。\n\n- 分享链接的首屏继续从小宇宙公开页面读取。\n- 触底历史改用小宇宙账号的官方完整节目目录分页，每批最多加载 30 集。\n- 未登录或账号暂时无法访问时显示明确提示；加载失败保留分页位置，支持重试。\n\n支持 Android 8.0 及以上，安装包包含 arm64-v8a、armeabi-v7a 和 x86_64 架构。\n"
 }
