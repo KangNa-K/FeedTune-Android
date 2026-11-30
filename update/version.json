@@ -1,9 +1,9 @@
 {
-  "versionCode": 20,
-  "versionName": "0.3.14",
-  "apkUrl": "https://api.github.com/repos/KangNa-K/FeedTune-Android/releases/assets/813196160",
-  "sha256": "e593b67bec35b7f297a1409fa23db734992d15eb005dc397279d438012c8e41b",
-  "size": 19533665,
+  "versionCode": 21,
+  "versionName": "0.3.15",
+  "apkUrl": "https://api.github.com/repos/KangNa-K/FeedTune-Android/releases/assets/813357196",
+  "sha256": "d0d2bc8edb4108bd32a0ca0dc91b663d954fb50fb5807b504451c629a165c93b",
+  "size": 19533673,
   "minSdk": 26,
-  "notes": "# FeedTune Android 0.3.14\n\n优化首页、播放器和频道详情的布局、样式与过渡动效。\n\n- 首页突出继续收听，调整卡片圆角、辅助底色和装饰透明度，让主要内容更清晰。\n- 播放器强化主播放按钮，优化标题与作者的间距，以及封面播放、暂停时的变化。\n- 频道详情弱化普通列表项背景，突出当前播放节目；优化平板分栏和大字号下的布局。\n- 优化迷你播放器展开、拖动返回、按压反馈，以及队列和设置面板的过渡，适配减少动态效果设置。\n- 音乐歌词采用更紧凑的跟随节奏；播客和有声书逐字稿使用更平稳的整块跟随。\n\n保留现有小宇宙历史分页修复。支持 Android 8.0 及以上，包含 arm64-v8a、armeabi-v7a 和 x86_64 架构。\n"
+  "notes": "# FeedTune Android 0.3.15\n\n- 支持 B 站 b23.tv、bili2233.cn 和网易云 163cn.tv 短链，可在添加订阅时直接粘贴带标题的分享文字。\n- 修复网易云歌单只导入前 10 首的问题：读取完整歌曲 ID 列表，批量补齐详情并保留歌单顺序。《真得听》歌单已验证完整读取 142 首。\n- 兼容网易云不同版本的歌曲数据，正确读取歌手、封面和时长；相同网易云歌单的短链和长链接会复用已有订阅，保留收藏与播放进度。\n- 新安装包使用统一主仓库检查更新，旧版更新入口继续保持兼容。\n\n支持 Android 8.0 及以上，包含 arm64-v8a、armeabi-v7a 和 x86_64 架构。\n"
 }
