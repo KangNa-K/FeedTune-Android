@@ -1,0 +1,15 @@
+.gradle/
+.kotlin/
+.idea/
+.DS_Store
+**/.cxx/
+**/build/
+local.properties
+/app/src/main/res/font/misans_variable.ttf
+*.iml
+*.jks
+*.keystore
+*.p12
+keystore.properties
+signing.properties
+artifacts/

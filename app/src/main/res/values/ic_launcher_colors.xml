@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background_start">#FF8000</color>
+    <color name="ic_launcher_background">#FF4B2B</color>
+    <color name="ic_launcher_background_end">#FF2D55</color>
+</resources>

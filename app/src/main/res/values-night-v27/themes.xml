@@ -1,0 +1,5 @@
+<resources>
+    <style name="Theme.FeedTune" parent="Base.Theme.FeedTune">
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+</resources>

@@ -1,0 +1,6 @@
+stereo_1kHz_0.1,22050,LUFS,-19.964088,sample_peak,0.099999
+stereo_1kHz_0.1,44100,LUFS,-19.990545,sample_peak,0.099999
+stereo_1kHz_0.1,48000,LUFS,-19.993301,sample_peak,0.100000
+stereo_1kHz_0.1,96000,LUFS,-20.010605,sample_peak,0.100000
+C_G_Am_F_groove,22050,BPM,125.270546,start_key,0,minor,0,confidence,0.564060,sound_start_ms,500,sound_end_ms,46580
+silent_edges,44100,start_ms,1000,end_ms,3000
