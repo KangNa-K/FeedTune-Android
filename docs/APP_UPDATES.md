@@ -2,9 +2,11 @@
 
 入口为“设置 → 关于 → 应用更新”。支持手动检查、每 24 小时的前台自动检查、更新说明、下载进度、取消、稍后处理，以及下载完成后的系统安装。自动检查不自动下载；关闭同一版本的提醒后不再自动弹窗，仍可在关于页查看或手动检查。关闭更新弹窗或离开设置页后，下载由应用进程继续持有；进程结束后的未完成下载下次重新开始。
 
-应用固定使用公开仓库 [KangNa-K/FeedTune-Android-updates](https://github.com/KangNa-K/FeedTune-Android-updates) 的更新清单，无需手动输入地址：
+新构建固定使用主仓库 [KangNa-K/FeedTune-Android](https://github.com/KangNa-K/FeedTune-Android) 的更新清单，无需手动输入地址：
 
-`https://raw.githubusercontent.com/KangNa-K/FeedTune-Android-updates/main/update/version.json`
+`https://raw.githubusercontent.com/KangNa-K/FeedTune-Android/main/update/version.json`
+
+2026-11-30 之前发布的安装包仍使用 `FeedTune-Android-updates` 的固定地址。旧仓库保留为兼容镜像，每小时同步主仓库清单，也可由发布者手动触发同步；安装包与后续版本统一在主仓库发布。仓库合并不会改变已发布 APK 的字节、版本号或签名，也不会修改已安装应用中的地址。详见 [仓库合并说明](REPOSITORY_MERGE.md)。
 
 首次公开版本为 0.2.0（versionCode 2）。关于页只提供“检查更新”和“自动检查更新”，不再提供更新源编辑。旧版保存的空地址或自定义地址会自动迁移到上述公开仓库，并清除旧源对应的候选版本与检查记录；自动检查开关保留。关闭自动检查后，仍可随时手动检查。
 

@@ -25,7 +25,7 @@ android {
         versionCode = 20
         versionName = "0.3.14"
         buildConfigField("String", "UPDATE_MANIFEST_URL",
-            "\"https://raw.githubusercontent.com/KangNa-K/FeedTune-Android-updates/main/update/version.json\"")
+            "\"https://raw.githubusercontent.com/KangNa-K/FeedTune-Android/main/update/version.json\"")
         ndk { abiFilters += setOf("arm64-v8a", "armeabi-v7a", "x86_64") }
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

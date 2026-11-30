@@ -53,7 +53,7 @@ class UpdateControllerTest {
     }
     @Test fun checksPublicGitHubRepositoryWithoutConfiguration() = runBlocking {
         checked()
-        assertEquals(listOf("https://raw.githubusercontent.com/KangNa-K/FeedTune-Android-updates/main/update/version.json"), requestedSources)
+        assertEquals(listOf("https://raw.githubusercontent.com/KangNa-K/FeedTune-Android/main/update/version.json"), requestedSources)
         assertEquals(next, controller.state.value.manifest)
     }
     @Test fun legacyEmptyAndCustomSourcesAreRetiredBeforeRestoringCandidates() = runBlocking {

@@ -2,7 +2,7 @@
 
 FeedTune 是原生 Android 音频播放器，支持 RSS 播客、音乐和有声书。项目使用 Kotlin、Jetpack Compose、Room 和 Media3，支持 Android 8.0 及以上版本。功能与跨平台兼容性见 [功能对齐记录](docs/FEATURE_PARITY.md)。
 
-正式安装包和更新说明见 [GitHub Releases](https://github.com/KangNa-K/FeedTune-Android-updates/releases/latest)。
+源码、正式安装包、更新说明和更新清单统一在本仓库维护。正式安装包见 [GitHub Releases](https://github.com/KangNa-K/FeedTune-Android/releases/latest)。原更新仓库仅保留旧版应用的更新兼容入口，详见 [仓库合并说明](docs/REPOSITORY_MERGE.md)。
 
 **当前实现**
 
