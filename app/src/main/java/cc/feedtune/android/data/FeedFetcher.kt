@@ -19,6 +19,7 @@ internal sealed interface FeedResponse {
 }
 
 internal fun interface FeedFetcher {
+    suspend fun resolveSourceUrl(sourceUrl: String): String = sourceUrl
     suspend fun fetch(sourceUrl: String, validators: FeedValidators): FeedResponse
 
     suspend fun fetch(sourceUrl: String, validators: FeedValidators, titleHint: String?): FeedResponse =
@@ -63,6 +64,8 @@ internal class OkHttpFeedFetcher(
     private val platformResolver: PlatformFeedResolver = HttpPlatformFeedResolver(client),
 ) : FeedFetcher {
     constructor(bilibiliCookie: () -> String?) : this(client = feedHttpClient(bilibiliCookie))
+    override suspend fun resolveSourceUrl(sourceUrl: String): String =
+        withContext(Dispatchers.IO) { platformResolver.resolveSourceUrl(sourceUrl) }
     override suspend fun channelArtwork(sourceUrl: String): String? =
         withContext(Dispatchers.IO) { platformResolver.channelArtwork(sourceUrl) }
     override suspend fun channelMetadata(sourceUrl: String): ChannelMetadata? =

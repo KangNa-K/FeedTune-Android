@@ -21,6 +21,37 @@ import java.util.concurrent.atomic.AtomicBoolean
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28], manifest = Config.NONE, application = android.app.Application::class)
 class FeedFetcherTest {
+    @Test fun shortLinkExpansionAndPlatformParsingUseTheSameFetcherPathWithoutRssFallback() = runBlocking {
+        for (short in listOf("https://b23.tv/example", "https://bili2233.cn/example", "https://163cn.tv/bmdrwWkJ")) {
+            val netease = short.contains("163cn.tv")
+            val target = if (netease) "https://music.163.com/m/playlist?id=13964403714&userid=341026673"
+                else "https://www.bilibili.com/video/BV1xx411c7mD"
+            val requests = mutableListOf<String>()
+            val resolver = HttpPlatformFeedResolver(PlatformHttpTransport { url, _ ->
+                requests += url
+                when {
+                    url == short -> PlatformHttpResponse(200, target, ByteArray(0))
+                    netease -> PlatformHttpResponse(200, url, """{"code":200,"result":{"name":"真得听","trackCount":1,
+                        "tracks":[{"id":42,"name":"歌曲","duration":1000}]}}""".toByteArray())
+                    else -> PlatformHttpResponse(200, url, """{"code":0,"data":{"title":"视频",
+                        "pages":[{"cid":11,"page":1,"part":"视频","duration":60}]}}""".toByteArray())
+                }
+            })
+            val client = OkHttpClient.Builder().addInterceptor { error("Must not request RSS") }.build()
+            try {
+                val fetcher = OkHttpFeedFetcher(client, FeedParser { _, _ -> error("Must not parse RSS") }, resolver)
+                val source = fetcher.resolveSourceUrl(short)
+                assertEquals(if (netease) "https://music.163.com/#/playlist?id=13964403714" else target, source)
+                val imported = fetcher.fetchForImport(source, null) as FeedResponse.Content
+                assertEquals(if (netease) "netease:track:42" else "BV1xx411c7mD:11", imported.feed.episodes.single().guid)
+                assertEquals(1, requests.count { it == short })
+            } finally {
+                client.dispatcher.executorService.shutdown()
+                client.connectionPool.evictAll()
+            }
+        }
+    }
+
     @Test fun sendsConditionalHeadersAndUsesFinalRedirectedUrlAsParserBase() = runBlocking {
         val onBackgroundThread = AtomicBoolean(false)
         val callerThread = Thread.currentThread()

@@ -19,6 +19,24 @@ import java.util.Base64
 class BackupSourceRoundTripTest {
     @get:Rule val temporary = TemporaryFolder()
 
+    @Test fun shortAndMobilePlatformSourcesSurviveBackupAndStayOutOfRssOpml() {
+        mapOf(
+            "https://163cn.tv/bmdrwWkJ" to "netease",
+            "https://m.music.163.com/m/playlist?id=13964403714" to "netease",
+            "https://bili2233.cn/example" to "bilibili",
+        ).entries.forEachIndexed { index, (source, kind) ->
+            val content = imported(SyntheticIosBackup.feed())
+            val root = export("short-source-$index", content, source)
+            assertEquals(kind, row(root).getString("source_kind"))
+            assertEquals(source, BackupPackageReader.validateDirectory(root).content.feeds.single().sourceUrl)
+            val output = ByteArrayOutputStream()
+            BackupExporter.writeOpml(BackupExportSnapshot(LibrarySnapshot(feeds = content.feeds.map {
+                it.copy(sourceUrl = source)
+            }), LocalFeatures()), output)
+            assertFalse(output.toString("UTF-8").contains(source))
+        }
+    }
+
     private fun imported(row: JSONObject): DecodedBackup = IosBackupDecoder.decode(SyntheticIosBackup.bytes(
         SyntheticIosBackup.manifest(version = 1, resources = emptyMap(),
             snapshot = SyntheticIosBackup.snapshot(feeds = listOf(row), episodes = emptyList()))))

@@ -140,7 +140,7 @@ class RoomLibraryRepository internal constructor(
         importFeed(url, mode, null)
 
     suspend fun importFeed(url: String, mode: PlaybackMode, titleHint: String?): ImportResult = withContext(Dispatchers.IO) {
-        val source = FeedIdentity.canonicalSubscriptionSource(url)
+        val source = FeedIdentity.canonicalSubscriptionSource(fetcher.resolveSourceUrl(FeedIdentity.canonicalSubscriptionSource(url)))
         val id = FeedIdentity.feedId(source)
         sourceLock(id).withLock {
             val duplicate = database.withTransaction { reuseImportedFeed(id, source) }

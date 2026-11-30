@@ -22,8 +22,8 @@ android {
         applicationId = "cc.feedtune.android"
         minSdk = 26
         targetSdk = 36
-        versionCode = 20
-        versionName = "0.3.14"
+        versionCode = 21
+        versionName = "0.3.15"
         buildConfigField("String", "UPDATE_MANIFEST_URL",
             "\"https://raw.githubusercontent.com/KangNa-K/FeedTune-Android/main/update/version.json\"")
         ndk { abiFilters += setOf("arm64-v8a", "armeabi-v7a", "x86_64") }

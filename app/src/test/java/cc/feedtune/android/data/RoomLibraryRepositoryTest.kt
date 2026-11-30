@@ -567,6 +567,28 @@ class RoomLibraryRepositoryTest {
         assertEquals(1, fetcher.requests.size)
     }
 
+    @Test fun resolvedShortPlaylistIsStoredAsItsLongSourceAndDeduplicatesOtherShareLinks() = runBlocking {
+        fetcher.next = content("真得听", "netease:track:1488258201")
+        fetcher.resolvedSource = "https://music.163.com/m/playlist?app_version=9.6.32&id=13964403714&userid=341026673"
+        repository.importFeed("https://163cn.tv/bmdrwWkJ", PlaybackMode.MUSIC)
+        val first = database.libraryDao().allFeeds().single()
+        val song = database.libraryDao().episodes(first.id).single()
+        repository.setFavorite(song.id, true)
+        repository.saveProgress(song.id, 12_345, 100_000)
+        fetcher.resolvedSource = null
+        val duplicate = repository.importFeed("https://music.163.com/#/playlist?id=13964403714", PlaybackMode.MUSIC)
+        assertTrue(duplicate.alreadyExists)
+        assertEquals("netease:playlist:13964403714", first.id)
+        assertEquals("https://music.163.com/#/playlist?id=13964403714", first.sourceUrl)
+        assertEquals(1, database.libraryDao().allFeeds().size)
+        assertEquals(1, fetcher.requests.size)
+        val kept = database.libraryDao().episodes(first.id).single()
+        assertTrue(kept.favorite)
+        assertEquals(12_345L, kept.positionMs)
+        repository.refreshFeed(first.id)
+        assertEquals(first.sourceUrl, fetcher.requests.last().first)
+    }
+
     @Test fun xiaoyuzhouPageAndHistoryGuidChangesPreserveSavedIdentityAndListeningState() = runBlocking {
         val audios = listOf(
             "https://media.xyzcdn.net/5e2839ca418a84a0462431b7/000000000000000000000001.m4a",
@@ -1195,6 +1217,8 @@ class RoomLibraryRepositoryTest {
     }
 
     private class FakeFetcher : FeedFetcher {
+        var resolvedSource: String? = null
+        override suspend fun resolveSourceUrl(sourceUrl: String): String = resolvedSource ?: sourceUrl
         var next: FeedResponse = FeedResponse.Content(ParsedFeed("Empty"), FeedValidators())
         var failure: IOException? = null
         var started: CompletableDeferred<Unit>? = null

@@ -318,7 +318,7 @@ internal class BilibiliFeedResolver(private val transport: PlatformHttpTransport
         else -> null
     }
 
-    private suspend fun expand(source: String): HttpUrl {
+    internal suspend fun expand(source: String): HttpUrl {
         val input = FeedIdentity.checkedUrl(source)
         if (!shortHost(input.host)) return input
         val response = transport.get(source, webHeaders() + ("Accept" to "text/html,application/xhtml+xml"))

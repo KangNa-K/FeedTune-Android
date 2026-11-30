@@ -38,6 +38,32 @@ class SubscriptionSourceTest {
         }
     }
 
+    @Test fun shortLinksAndCopiedShareTextSelectTheirPlatformAndSubmitOnlyTheUrl() {
+        mapOf(
+            "https://b23.tv/abcdef" to SubscriptionSource.BILIBILI,
+            "https://bili2233.cn/abcdef" to SubscriptionSource.BILIBILI,
+            "https://163cn.tv/bmdrwWkJ" to SubscriptionSource.NETEASE,
+        ).forEach { (url, source) ->
+            for (input in listOf(url, "$url。", "  $url\u00a0", "分享《真得听》：$url （来自 App）", "推荐链接「$url」。")) {
+                assertEquals(input, source, detectedSubscriptionSource(input))
+                assertEquals(input, url, source.validatedUrl(input))
+                assertEquals(url, validatedFeedUrl(source.validatedUrl(input)!!))
+                assertNull(SubscriptionSource.RSS.validatedUrl(input))
+            }
+        }
+    }
+
+    @Test fun neteaseMobileShareRouteSupportsTheActualShortLinkDestination() {
+        val expected = "https://music.163.com/#/playlist?id=13964403714"
+        for (host in listOf("music.163.com", "m.music.163.com", "y.music.163.com")) {
+            assertEquals(expected, SubscriptionSource.NETEASE.validatedUrl(
+                "https://$host/m/playlist?app_version=9.6.32&id=13964403714&userid=341026673"))
+        }
+        assertNull(SubscriptionSource.NETEASE.validatedUrl("https://163cn.tv.evil.example/bmdrwWkJ"))
+        assertNull(SubscriptionSource.NETEASE.validatedUrl("https://user:password@163cn.tv/bmdrwWkJ"))
+        assertNull(SubscriptionSource.NETEASE.validatedUrl("分享 https://163cn.tv/one https://163cn.tv/two"))
+    }
+
     @Test fun neteasePathAndMobileLinksNormalizeToExistingParserRoute() {
         listOf("djradio", "radio", "playlist").forEach { route ->
             val expected = "https://music.163.com/#/$route?id=123456"

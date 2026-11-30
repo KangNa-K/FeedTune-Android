@@ -1,6 +1,8 @@
 package cc.feedtune.android.backup
 
 import cc.feedtune.android.data.FeedIdentity
+import cc.feedtune.android.data.BilibiliFeedResolver
+import cc.feedtune.android.data.SubscriptionLinks
 import org.json.JSONObject
 
 /** Keep untouched iOS source metadata; reconcile it only when the effective source changed. */
@@ -26,11 +28,14 @@ internal object BackupFeedSource {
         // source_url and id are portable sync identities, not editable request addresses.
     }
 
-    fun kind(url: String): String = when (runCatching { java.net.URI(url).host.orEmpty().lowercase() }.getOrDefault("")) {
-        "www.bilibili.com", "bilibili.com", "b23.tv", "space.bilibili.com" -> "bilibili"
-        "www.xiaoyuzhoufm.com", "xiaoyuzhoufm.com" -> "xiaoyuzhou"
-        "music.163.com", "y.music.163.com" -> "netease"
-        else -> "rss"
+    fun kind(url: String): String {
+        val host = runCatching { FeedIdentity.checkedUrl(url).host }.getOrDefault("")
+        return when {
+            BilibiliFeedResolver.supports(host) -> "bilibili"
+            host in setOf("www.xiaoyuzhoufm.com", "xiaoyuzhoufm.com") -> "xiaoyuzhou"
+            SubscriptionLinks.neteaseHost(host) || SubscriptionLinks.neteaseShortHost(host) -> "netease"
+            else -> "rss"
+        }
     }
 
     private fun http(raw: String?, keepFragment: Boolean): String? = raw?.let {

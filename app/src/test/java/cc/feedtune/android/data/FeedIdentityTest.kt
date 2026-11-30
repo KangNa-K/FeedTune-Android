@@ -65,6 +65,18 @@ class FeedIdentityTest {
         }
     }
 
+    @Test fun neteaseMobileAndDesktopShareRoutesUseOneStableIdentity() {
+        listOf(
+            "https://music.163.com/m/playlist?app_version=9.6.32&id=13964403714&userid=341026673",
+            "https://m.music.163.com/playlist?id=13964403714",
+            "https://music.163.com/playlist?id=13964403714",
+            "https://music.163.com/?userid=341026673#/playlist?id=13964403714",
+        ).forEach {
+            assertEquals("netease:playlist:13964403714", FeedIdentity.feedId(it))
+            assertEquals("https://music.163.com/#/playlist?id=13964403714", FeedIdentity.canonicalSubscriptionSource(it))
+        }
+    }
+
     @Test fun episodeIdsMatchFixedIosSha256VectorsWithNoPrefix() {
         assertEquals(
             "d7df71d26a42cb815d5199fe2b48d8418cc19b23bc7ec7050194d4b063effa11",

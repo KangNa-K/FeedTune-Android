@@ -27,6 +27,7 @@ internal fun interface PlatformHttpTransport {
 }
 
 internal interface PlatformFeedResolver {
+    suspend fun resolveSourceUrl(sourceUrl: String): String = sourceUrl
     suspend fun resolve(sourceUrl: String, titleHint: String?): ParsedFeed?
     suspend fun resolveForImport(sourceUrl: String, titleHint: String?): ParsedFeed? = resolve(sourceUrl, titleHint)
     fun configureXiaoyuzhouCatalogueLoader(loader: suspend (String) -> ParsedFeed) = Unit
@@ -60,6 +61,20 @@ internal class HttpPlatformFeedResolver(
         xiaoyuzhouCatalogueLoader = loader
     }
 
+    override suspend fun resolveSourceUrl(sourceUrl: String): String {
+        val input = FeedIdentity.checkedUrl(sourceUrl)
+        if (BilibiliFeedResolver.supports(input.host)) return bilibili.expand(sourceUrl).toString()
+        if (!SubscriptionLinks.neteaseShortHost(input.host)) return FeedIdentity.canonicalSubscriptionSource(sourceUrl)
+        val response = transport.get(sourceUrl, mapOf(
+            "User-Agent" to "Mozilla/5.0", "Accept" to "text/html,application/xhtml+xml",
+        ))
+        if (response.code !in 200..299) throw PlatformFeedException("网易云短链接展开失败（HTTP ${response.code}）")
+        if (FeedIdentity.neteaseRoute(response.finalUrl) == null) {
+            throw PlatformFeedException("网易云短链接未指向支持的公开歌单或电台")
+        }
+        return FeedIdentity.canonicalSubscriptionSource(response.finalUrl)
+    }
+
     override suspend fun channelArtwork(sourceUrl: String): String? = channelMetadata(sourceUrl)?.artworkUrl
     override suspend fun channelMetadata(sourceUrl: String): ChannelMetadata? {
         val host = FeedIdentity.checkedUrl(sourceUrl).host
@@ -91,6 +106,9 @@ internal class HttpPlatformFeedResolver(
         else bilibili.loadMore(sourceUrl, nextPage, existingGuids)
 
     override suspend fun resolve(sourceUrl: String, titleHint: String?): ParsedFeed? {
+        if (SubscriptionLinks.neteaseShortHost(FeedIdentity.checkedUrl(sourceUrl).host)) {
+            return resolve(resolveSourceUrl(sourceUrl), titleHint)
+        }
         val url = FeedIdentity.checkedUrl(sourceUrl)
         return when {
             ApplePodcastResolver.supports(url.host) -> applePodcasts.resolveFeed(sourceUrl)
@@ -345,7 +363,7 @@ internal class HttpPlatformFeedResolver(
         val radioRoute = route.path == "radio"
         val endpoint = when (route.path) {
             "radio" -> neteaseRadioEndpoint(route.id, NETEASE_RADIO_PAGE_SIZE, 0)
-            "playlist" -> "https://music.163.com/api/playlist/detail".toHttpUrl().newBuilder()
+            "playlist" -> "https://music.163.com/api/v6/playlist/detail".toHttpUrl().newBuilder()
                 .addQueryParameter("id", route.id).build().toString()
             else -> throw PlatformFeedException("暂不支持这个网易云来源类型")
         }
@@ -361,9 +379,15 @@ internal class HttpPlatformFeedResolver(
             val root = json(requestNetease(endpoint))
             val code = root.optInt("code", 200)
             if (code != 200) throw neteaseError(code)
-            collection = root.optJSONObject("playlist") ?: throw PlatformFeedException("网易云歌单不存在或不可访问")
-            rows = collection.optJSONArray("tracks") ?: throw PlatformFeedException("网易云歌单没有返回歌曲列表")
-            complete = collection.optInt("trackCount", -1) == rows.length()
+            collection = root.optJSONObject("playlist") ?: root.optJSONObject("result")
+                ?: throw PlatformFeedException("网易云歌单不存在或不可访问")
+            rows = loadNeteasePlaylistTracks(collection)
+            val declaredCount = collection.optInt("trackCount", -1)
+            val trackIds = collection.optJSONArray("trackIds")
+            complete = declaredCount == rows.length() && (trackIds == null ||
+                trackIds.length() == rows.length() && (0 until trackIds.length()).all {
+                    trackIds.optJSONObject(it)?.optLong("id", 0) == rows.optJSONObject(it)?.optLong("id", -1)
+                })
         }
         val episodes = ArrayList<ParsedEpisode>(rows.length())
         for (index in 0 until rows.length()) {
@@ -385,28 +409,62 @@ internal class HttpPlatformFeedResolver(
                     durationSeconds = duration.coerceAtLeast(0) / 1_000.0,
                 )
             } else {
-                val album = item.optJSONObject("al")
-                val artists = item.optJSONArray("ar")
-                val artist = artists?.optJSONObject(0)?.optString("name").orEmpty()
+                val album = item.optJSONObject("al") ?: item.optJSONObject("album")
+                val artists = item.optJSONArray("ar") ?: item.optJSONArray("artists")
+                val artist = (0 until (artists?.length() ?: 0)).mapNotNull {
+                    artists?.optJSONObject(it)?.optString("name")?.takeIf(String::isNotBlank)
+                }.joinToString(" / ")
                 episodes += ParsedEpisode(
                     guid = "netease:track:$itemId",
                     title = item.optString("name").ifEmpty { "未命名歌曲" },
                     audioUrl = "https://music.163.com/song/media/outer/url?id=$itemId.mp3",
                     author = artist,
                     artworkUrl = safeHttpUrl(album?.optString("picUrl")),
-                    durationSeconds = item.optLong("dt", 0).coerceAtLeast(0) / 1_000.0,
+                    durationSeconds = item.optLong("dt", item.optLong("duration", 0)).coerceAtLeast(0) / 1_000.0,
                 )
             }
         }
         if (episodes.isEmpty() && !complete) throw PlatformFeedException("网易云来源没有可导入的单集")
         val title = titleHint?.trim()?.takeIf(String::isNotEmpty)
             ?: collection.optString("name").ifEmpty { if (radioRoute) "网易云电台" else "网易云歌单" }
-        val author = collection.optJSONObject("dj")?.optString("nickname").orEmpty()
+        val author = (collection.optJSONObject("dj") ?: collection.optJSONObject("creator"))?.optString("nickname").orEmpty()
         val artwork = if (radioRoute) {
             collection.optString("intervenePicUrl").ifEmpty { collection.optString("picUrl") }
         } else collection.optString("coverImgUrl")
         return ParsedFeed(title, FeedText.clean(collection.optString("description")), author,
-            safeHttpUrl(artwork), episodes, isCompleteSnapshot = complete && episodes.distinctBy { it.guid }.size == episodes.size)
+            safeHttpUrl(artwork), episodes, sourceEpisodeCount = collection.optInt("trackCount", -1).takeIf { !radioRoute && it >= 0 },
+            isCompleteSnapshot = complete && episodes.distinctBy { it.guid }.size == episodes.size)
+    }
+
+    /** Playlist detail exposes every ID but may return only the first ten song details. */
+    private suspend fun loadNeteasePlaylistTracks(collection: JSONObject): JSONArray {
+        val tracks = collection.optJSONArray("tracks") ?: throw PlatformFeedException("网易云歌单没有返回歌曲列表")
+        val ids = collection.optJSONArray("trackIds") ?: return tracks
+        val orderedIds = (0 until ids.length()).map { index ->
+            ids.optJSONObject(index)?.optLong("id", 0)?.takeIf { it > 0 }
+                ?: throw PlatformFeedException("网易云歌单包含无效歌曲编号")
+        }
+        val songs = linkedMapOf<Long, JSONObject>()
+        for (index in 0 until tracks.length()) {
+            val song = tracks.optJSONObject(index) ?: continue
+            song.optLong("id", 0).takeIf { it > 0 }?.let { songs[it] = song }
+        }
+        val missing = orderedIds.distinct().filterNot(songs::containsKey)
+        for (batch in missing.chunked(100)) {
+            val url = "https://music.163.com/api/song/detail/".toHttpUrl().newBuilder()
+                .addQueryParameter("ids", JSONArray(batch).toString()).build().toString()
+            val root = json(requestNetease(url))
+            val code = root.optInt("code", 200)
+            if (code != 200) throw neteaseError(code)
+            val details = root.optJSONArray("songs") ?: throw PlatformFeedException("网易云没有返回歌曲详情")
+            val requested = batch.toHashSet()
+            for (index in 0 until details.length()) {
+                val song = details.optJSONObject(index) ?: continue
+                song.optLong("id", 0).takeIf { it in requested }?.let { songs[it] = song }
+            }
+        }
+        // Missing/deleted songs leave a partial snapshot and must not remove stored local entries.
+        return JSONArray().apply { orderedIds.forEach { id -> songs[id]?.let(::put) } }
     }
 
     private data class NeteaseRadioPrograms(val rows: JSONArray, val metadata: JSONObject, val complete: Boolean)

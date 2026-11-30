@@ -14,7 +14,7 @@ object FeedIdentity {
         val checked = checkedUrl(url)
         val route = neteaseRoute(url)
         return if (route == null) checked.newBuilder().fragment(null).build().toString()
-        else checked.newBuilder().fragment("/${route.path}?id=${route.id}").build().toString()
+        else "https://music.163.com/#/${route.path}?id=${route.id}"
     }
 
     fun feedId(sourceUrl: String): String {
@@ -55,19 +55,20 @@ object FeedIdentity {
 
     internal fun neteaseRoute(value: String): NeteaseRoute? {
         val url = checkedUrl(value)
-        if (url.host != "music.163.com") return null
-        val fragment = url.encodedFragment?.replace("%2F", "/", ignoreCase = true) ?: return null
-        val route = fragment.substringBefore('?').trimStart('/').lowercase()
+        if (!SubscriptionLinks.neteaseHost(url.host)) return null
+        val fragment = url.encodedFragment?.replace("%2F", "/", ignoreCase = true)
+        val route = (fragment?.substringBefore('?') ?: url.encodedPath).trim('/').removePrefix("m/").lowercase()
         val kind = when (route) {
             "djradio", "radio" -> "radio"
             "playlist" -> "playlist"
             else -> return null
         }
-        val id = fragment.substringAfter('?', "").split('&').firstNotNullOfOrNull { item ->
+        val query = fragment?.substringAfter('?', "") ?: url.encodedQuery.orEmpty()
+        val id = query.split('&').firstNotNullOfOrNull { item ->
             val key = item.substringBefore('=').let(::decode)
             val value = item.substringAfter('=', "").let(::decode)
             value.takeIf { key.equals("id", ignoreCase = true) }
-        }?.takeIf { it.isNotEmpty() && it.all(Char::isDigit) } ?: return null
+        }?.takeIf { it.isNotEmpty() && it.all { char -> char in '0'..'9' } } ?: return null
         return NeteaseRoute(kind, id)
     }
 

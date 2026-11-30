@@ -17,6 +17,119 @@ import cc.feedtune.android.text.DescriptionChapterParser
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28], manifest = Config.NONE)
 class PlatformFeedResolverTest {
+    @Test fun playlistLoadsAll142TracksInOriginalOrderWhenOnlyTenDetailsAreReturned() = runBlocking {
+        val requests = mutableListOf<List<Long>>()
+        val ids = (1L..142L).toList()
+        fun song(id: Long) = JSONObject().put("id", id).put("name", "歌曲 $id")
+        val resolver = resolver { url, _ ->
+            val parsed = url.toHttpUrl()
+            val root = if (parsed.encodedPath == "/api/v6/playlist/detail") {
+                JSONObject().put("code", 200).put("playlist", JSONObject().put("name", "真得听")
+                    .put("trackCount", 142).put("tracks", JSONArray(ids.take(10).map(::song)))
+                    .put("trackIds", JSONArray(ids.map { JSONObject().put("id", it) })))
+            } else {
+                assertEquals("/api/song/detail/", parsed.encodedPath)
+                val batch = JSONArray(parsed.queryParameter("ids"))
+                val requested = (0 until batch.length()).map(batch::getLong)
+                requests += requested
+                // Detail endpoints need not return songs in playlist order.
+                JSONObject().put("code", 200).put("songs", JSONArray(requested.reversed().map(::song)))
+            }
+            PlatformHttpResponse(200, url, root.toString().toByteArray())
+        }
+        val feed = resolver.resolve("https://music.163.com/#/playlist?id=13964403714", null)!!
+        assertEquals(ids.map { "netease:track:$it" }, feed.episodes.map { it.guid })
+        assertEquals(listOf(100, 32), requests.map { it.size })
+        assertEquals(ids.drop(10), requests.flatten())
+        assertEquals(142, feed.sourceEpisodeCount)
+        assertTrue(feed.isCompleteSnapshot)
+    }
+
+    @Test fun playlistUnavailableDetailsPreserveReportedCountAndCannotEstablishRemovals() = runBlocking {
+        val resolver = resolver { url, _ ->
+            val body = if (url.contains("/playlist/detail")) {
+                """{"code":200,"playlist":{"name":"歌单","trackCount":3,"trackIds":[{"id":1},{"id":2},{"id":3}],
+                    "tracks":[{"id":1,"name":"已有歌曲"}]}}"""
+            } else """{"code":200,"songs":[{"id":3,"name":"补全歌曲"},{"id":999,"name":"无关歌曲"}]}"""
+            PlatformHttpResponse(200, url, body.toByteArray())
+        }
+        val feed = resolver.resolve("https://music.163.com/#/playlist?id=1", null)!!
+        assertEquals(listOf("netease:track:1", "netease:track:3"), feed.episodes.map { it.guid })
+        assertEquals(3, feed.sourceEpisodeCount)
+        assertFalse(feed.isCompleteSnapshot)
+    }
+
+    @Test fun playlistFailedDetailRequestNeverReturnsASupposedlyCompleteTenSongSnapshot() = runBlocking<Unit> {
+        val resolver = resolver { url, _ ->
+            val body = if (url.contains("/playlist/detail")) {
+                """{"code":200,"playlist":{"name":"歌单","trackCount":2,"trackIds":[{"id":1},{"id":2}],
+                    "tracks":[{"id":1,"name":"已有歌曲"}]}}"""
+            } else """{"code":403}"""
+            PlatformHttpResponse(200, url, body.toByteArray())
+        }
+        org.junit.Assert.assertThrows(PlatformFeedException::class.java) {
+            runBlocking { resolver.resolve("https://music.163.com/#/playlist?id=1", null) }
+        }
+    }
+
+    @Test fun neteaseShortPlaylistResolvesLegacyResponseAndTrackMetadata() = runBlocking {
+        val requests = mutableListOf<String>()
+        val resolver = resolver { url, _ ->
+            requests += url
+            if (url == "https://163cn.tv/bmdrwWkJ") {
+                PlatformHttpResponse(200, "https://music.163.com/m/playlist?app_version=9.6.32&id=13964403714&userid=341026673", ByteArray(0))
+            } else {
+                assertEquals("https://music.163.com/api/v6/playlist/detail?id=13964403714", url)
+                PlatformHttpResponse(200, url, """{"code":200,"result":{"name":"真得听","trackCount":1,
+                    "creator":{"nickname":"__L1NK"},"coverImgUrl":"https://p1.music.126.net/cover.jpg",
+                    "tracks":[{"id":1488258201,"name":"年轮说","duration":295023,
+                    "artists":[{"name":"吴青峰"},{"name":"合唱者"}],"album":{"picUrl":"https://p1.music.126.net/album.jpg"}}]}}""".toByteArray())
+            }
+        }
+        val feed = resolver.resolveForImport("https://163cn.tv/bmdrwWkJ", null)!!
+        assertEquals(2, requests.size)
+        assertEquals("真得听", feed.title)
+        assertEquals("__L1NK", feed.author)
+        assertTrue(feed.isCompleteSnapshot)
+        val song = feed.episodes.single()
+        assertEquals("netease:track:1488258201", song.guid)
+        assertEquals("吴青峰 / 合唱者", song.author)
+        assertEquals("https://p1.music.126.net/album.jpg", song.artworkUrl)
+        assertEquals(295.023, song.durationSeconds, 0.001)
+    }
+
+    @Test fun neteaseModernPlaylistRemainsSupportedAndPartialListsStayIncomplete() = runBlocking {
+        val resolver = resolver { url, _ ->
+            PlatformHttpResponse(200, url, """{"code":200,"playlist":{"name":"新版歌单","trackCount":2,
+                "tracks":[{"id":42,"name":"歌曲","dt":180000,"ar":[{"name":"歌手"}],
+                "al":{"picUrl":"https://p1.music.126.net/album.jpg"}}]}}""".toByteArray())
+        }
+        val feed = resolver.resolve("https://music.163.com/m/playlist?id=42", null)!!
+        assertEquals("新版歌单", feed.title)
+        assertEquals("歌手", feed.episodes.single().author)
+        assertEquals(180.0, feed.episodes.single().durationSeconds, 0.0)
+        assertFalse(feed.isCompleteSnapshot)
+    }
+
+    @Test fun neteaseShortLinksRejectForeignOrUnsupportedDestinationsAndHttpErrors() = runBlocking {
+        for ((code, destination) in listOf(
+            200 to "https://evil.example/playlist?id=1",
+            200 to "https://music.163.com/song?id=1",
+            200 to "https://163cn.tv/loop",
+            404 to "https://music.163.com/playlist?id=1",
+        )) {
+            var requests = 0
+            val resolver = resolver { _, _ ->
+                requests++
+                PlatformHttpResponse(code, destination, ByteArray(0))
+            }
+            org.junit.Assert.assertThrows(PlatformFeedException::class.java) {
+                runBlocking { resolver.resolve("https://163cn.tv/bmdrwWkJ", null) }
+            }
+            assertEquals(1, requests)
+        }
+    }
+
     @Test fun xiaoyuzhouImportReadsOnlyTheSuppliedPageEvenWhenHistoryIsMissing() = runBlocking {
         val podcastId = "5e2839ca418a84a0462431b7"
         val episodeId = "66c0594c0ed65f2e6940fb6e"
